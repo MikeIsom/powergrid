@@ -1406,6 +1406,7 @@ import {
 } from 'powergrid-engine/src/gamestate';
 import { City, maps, mapsRecharged } from 'powergrid-engine/src/maps';
 import { formatDuration } from '../util/time';
+import { detectFoldableModel, isFoldablePhone } from '../util/foldable';
 import { replayStats, returnOnPlantSpend, revenueShare, ReplayStats } from '../util/game-stats';
 import { HolidayDecorations, inHolidaySeason, nextHolidaySetting } from '../util/holiday';
 import {
@@ -3870,7 +3871,8 @@ export default class Game extends Vue {
     }
 
     private shouldStack(): boolean {
-        return this.isPortraitViewport();
+        // Foldable phones keep the phone layout at every size, folded or open (see util/foldable).
+        return isFoldablePhone() || this.isPortraitViewport();
     }
 
     relayout() {
@@ -4531,6 +4533,9 @@ export default class Game extends Vue {
     };
 
     mounted() {
+        // Chrome hides the phone model from the user agent; when asking for it
+        // shows a foldable, switch to the phone layout.
+        detectFoldableModel().then((found) => found && this.scheduleRelayout());
         window.addEventListener('resize', this.onViewportResize);
         window.addEventListener('orientationchange', this.onViewportResize);
         window.addEventListener('load', this.onViewportResize);
